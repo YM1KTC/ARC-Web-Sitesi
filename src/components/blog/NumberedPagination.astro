@@ -1,0 +1,44 @@
+---
+// Numaralı sayfalama: İlk · Önceki · 1 2 … N · Sonraki · Son
+export interface Props {
+  currentPage: number;
+  lastPage: number;
+  /** Sayfa numarasından URL üretir (1. sayfa için kök adres) */
+  urlFor: (page: number) => string;
+}
+const { currentPage, lastPage, urlFor } = Astro.props;
+
+// Gösterilecek sayfalar: ilk, son, mevcut ve komşuları; aralar "…"
+const pages: (number | '…')[] = [];
+for (let p = 1; p <= lastPage; p++) {
+  if (p === 1 || p === lastPage || Math.abs(p - currentPage) <= 1) pages.push(p);
+  else if (pages[pages.length - 1] !== '…') pages.push('…');
+}
+const base = 'min-w-9 h-9 px-3 inline-flex items-center justify-center border text-sm font-medium';
+const idle = 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 dark:text-slate-200';
+const off = 'border-gray-200 dark:border-slate-700 text-gray-400 pointer-events-none';
+---
+
+{
+  lastPage > 1 && (
+    <nav aria-label="Sayfalar" class="mt-10 flex flex-wrap justify-center gap-2">
+      <a href={urlFor(1)} class={`${base} ${currentPage === 1 ? off : idle}`}>İlk</a>
+      <a href={urlFor(currentPage - 1)} class={`${base} ${currentPage === 1 ? off : idle}`}>Önceki</a>
+      {pages.map((p) =>
+        p === '…' ? (
+          <span class={`${base} border-transparent`}>…</span>
+        ) : (
+          <a
+            href={urlFor(p)}
+            aria-current={p === currentPage ? 'page' : undefined}
+            class={`${base} ${p === currentPage ? 'bg-gray-900 text-white border-gray-900 dark:bg-white dark:text-gray-900' : idle}`}
+          >
+            {p}
+          </a>
+        )
+      )}
+      <a href={urlFor(currentPage + 1)} class={`${base} ${currentPage === lastPage ? off : idle}`}>Sonraki ›</a>
+      <a href={urlFor(lastPage)} class={`${base} ${currentPage === lastPage ? off : idle}`}>Son</a>
+    </nav>
+  )
+}

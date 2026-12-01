@@ -3,9 +3,8 @@ import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 import { blogTagRobots, getStaticPathsBlogTag } from '~/utils/blog';
 
 import Layout from '~/layouts/PageLayout.astro';
-import BlogList from '~/components/blog/List.astro';
-import Headline from '~/components/blog/Headline.astro';
-import Pagination from '~/components/blog/Pagination.astro';
+import BlogListLayout from '~/components/blog/BlogListLayout.astro';
+import { getPermalink } from '~/utils/permalinks';
 
 export const prerender = true;
 
@@ -20,7 +19,7 @@ const { page, tag } = Astro.props as Props;
 const currentPage = page.currentPage ?? 1;
 
 const metadata = {
-  title: `Posts by tag '${tag.title}'${currentPage > 1 ? ` — Page ${currentPage} ` : ''}`,
+  title: `Etiket: ${tag.title}${currentPage > 1 ? ` — Sayfa ${currentPage}` : ''}`,
   robots: {
     index: blogTagRobots?.index,
     follow: blogTagRobots?.follow,
@@ -29,9 +28,12 @@ const metadata = {
 ---
 
 <Layout metadata={metadata}>
-  <section class="px-4 md:px-6 py-12 sm:py-16 lg:py-20 mx-auto max-w-4xl">
-    <Headline>Tag: {tag.title}</Headline>
-    <BlogList posts={page.data} />
-    <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
-  </section>
+  <BlogListLayout
+    label="Etiket"
+    title={`#${tag.slug}`}
+    posts={page.data}
+    currentPage={currentPage}
+    lastPage={page.lastPage}
+    basePath={getPermalink(tag.slug, 'tag')}
+  />
 </Layout>

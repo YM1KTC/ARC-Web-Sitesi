@@ -1,0 +1,39 @@
+---
+// Blog liste sayfaları için ortak düzen: başlık bandı + kartlar + kenar çubuğu + sayfalama
+import BlogHero from '~/components/blog/BlogHero.astro';
+import PostCard from '~/components/blog/PostCard.astro';
+import BlogSidebar from '~/components/blog/BlogSidebar.astro';
+import NumberedPagination from '~/components/blog/NumberedPagination.astro';
+import type { Post } from '~/types';
+
+export interface Props {
+  label?: string;
+  title: string;
+  subtitle?: string;
+  posts: Post[];
+  currentPage: number;
+  lastPage: number;
+  /** 1. sayfanın adresi, ör. /blog veya /kategori/antenler */
+  basePath: string;
+}
+const { label, title, subtitle, posts, currentPage, lastPage, basePath } = Astro.props;
+const root = basePath.replace(/\/$/, '');
+const urlFor = (p: number) => (p <= 1 ? root || '/' : `${root}/${p}`);
+---
+
+<BlogHero label={label} title={title} subtitle={subtitle} />
+<div class="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-14 grid gap-8 lg:grid-cols-[1fr_300px]">
+  <div>
+    <ul class="space-y-6">
+      {
+        posts.map((post) => (
+          <li>
+            <PostCard post={post} />
+          </li>
+        ))
+      }
+    </ul>
+    <NumberedPagination currentPage={currentPage} lastPage={lastPage} urlFor={urlFor} />
+  </div>
+  <BlogSidebar />
+</div>

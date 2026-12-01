@@ -1,0 +1,122 @@
+---
+// Blog kenar çubuğu: arama, kategoriler, öne çıkan yazılar, etiket bulutu
+import { Icon } from 'astro-icon/components';
+import { fetchPosts } from '~/utils/blog';
+import { getPermalink } from '~/utils/permalinks';
+
+const posts = await fetchPosts();
+
+// Kategori ikonları (bilinmeyen kategori için genel ikon)
+const CATEGORY_ICONS: Record<string, string> = {
+  'Temel Amatör Telsiz Bilgisi': 'tabler:school',
+  'Frekanslar ve Band Planları': 'tabler:wave-sine',
+  'Antenler ve Anten Yapımı': 'tabler:antenna',
+  'Telsiz Teknolojileri ve Sistemler': 'tabler:radio',
+  'Mobil ve Dijital Uygulamalar': 'tabler:device-mobile',
+  'Kayıt ve Belgeleme': 'tabler:file-certificate',
+  'Diğer Telsiz Türleri': 'tabler:broadcast',
+};
+
+const categories = new Map<string, { title: string; slug: string; count: number }>();
+const tags = new Map<string, { title: string; slug: string; count: number }>();
+for (const p of posts) {
+  if (p.category) {
+    const c = categories.get(p.category.slug) ?? { ...p.category, count: 0 };
+    c.count++;
+    categories.set(p.category.slug, c);
+  }
+  for (const t of p.tags ?? []) {
+    const e = tags.get(t.slug) ?? { title: t.title, slug: t.slug, count: 0 };
+    e.count++;
+    tags.set(t.slug, e);
+  }
+}
+const categoryList = [...categories.values()].sort((a, b) => a.title.localeCompare(b.title, 'tr'));
+
+// Öne çıkanlar: Sanity'de işaretlenenler; 3'ten azsa en yeni yazılarla tamamlanır
+const featured = [
+  ...posts.filter((p) => p.featured),
+  ...posts.filter((p) => !p.featured),
+].slice(0, 3);
+
+// Etiket bulutu: en çok kullanılan 30 etiket, kullanım sayısına göre boyutlu
+const tagList = [...tags.values()].sort((a, b) => b.count - a.count).slice(0, 30);
+const maxCount = Math.max(1, ...tagList.map((t) => t.count));
+const tagSize = (n: number) =>
+  n / maxCount > 0.66 ? 'text-lg' : n / maxCount > 0.33 ? 'text-base' : n > 1 ? 'text-sm' : 'text-xs';
+---
+
+<aside class="space-y-6">
+  <section class="border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-5">
+    <h2 class="flex items-center gap-3 text-sm font-bold tracking-wider uppercase dark:text-white">
+      Ara<span class="inline-block w-8 h-0.5 bg-primary"></span>
+    </h2>
+    <form action="/ara" method="get" class="mt-4 flex items-center border border-gray-400 dark:border-slate-600 bg-white dark:bg-slate-800">
+      <Icon name="tabler:search" class="w-4 h-4 ml-3 text-gray-500" />
+      <input
+        type="search"
+        name="q"
+        placeholder="Yazılarda ara…"
+        aria-label="Yazılarda ara"
+        class="w-full px-2 py-2 bg-transparent border-0 focus:ring-0 text-sm"
+      />
+    </form>
+  </section>
+
+  <section class="border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-5">
+    <h2 class="flex items-center gap-3 text-sm font-bold tracking-wider uppercase dark:text-white">
+      Kategoriler<span class="inline-block w-8 h-0.5 bg-primary"></span>
+    </h2>
+    <ul class="mt-4 divide-y divide-gray-200 dark:divide-slate-700">
+      {
+        categoryList.map((c) => (
+          <li>
+            <a
+              href={getPermalink(c.slug, 'category')}
+              class="flex items-center gap-3 py-2 text-sm hover:text-primary dark:text-slate-200"
+            >
+              <Icon name={CATEGORY_ICONS[c.title] ?? 'tabler:folder'} class="w-4 h-4 shrink-0" />
+              <span class="flex-1">{c.title}</span>
+              <span class="text-xs font-semibold text-gray-500 dark:text-slate-400">{c.count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-5">
+    <h2 class="flex items-center gap-3 text-sm font-bold tracking-wider uppercase dark:text-white">
+      Öne Çıkan Yazılar<span class="inline-block w-8 h-0.5 bg-primary"></span>
+    </h2>
+    <ol class="mt-4 space-y-3">
+      {
+        featured.map((p, i) => (
+          <li class="flex gap-3">
+            <span class="text-2xl font-extrabold leading-none text-primary w-8 shrink-0">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <a href={getPermalink(p.permalink, 'post')} class="font-medium leading-snug hover:text-primary dark:text-slate-200">
+              {p.title}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 p-5">
+    <h2 class="flex items-center gap-3 text-sm font-bold tracking-wider uppercase dark:text-white">
+      Etiket Bulutu<span class="inline-block w-8 h-0.5 bg-primary"></span>
+    </h2>
+    <p class="mt-4 flex flex-wrap gap-x-3 gap-y-1">
+      {
+        tagList.map((t) => (
+          <a href={getPermalink(t.slug, 'tag')} class={`${tagSize(t.count)} font-medium hover:text-primary dark:text-slate-300`}>
+            #{t.slug}
+          </a>
+        ))
+      }
+    </p>
+  </section>
+</aside>
