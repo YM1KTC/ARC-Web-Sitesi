@@ -64,6 +64,7 @@ export type SanityPost = {
   excerpt?: string;
   image?: SanityImageRef | null;
   body?: PortableTextBlock[];
+  featured?: boolean;
 };
 
 const postProjection = `{
@@ -76,7 +77,8 @@ const postProjection = `{
   tags,
   excerpt,
   image,
-  body
+  body,
+  featured
 }`;
 
 export const getPosts = async (): Promise<SanityPost[]> => {

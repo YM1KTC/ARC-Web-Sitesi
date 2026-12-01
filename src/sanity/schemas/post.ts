@@ -199,6 +199,14 @@ export const post = defineType({
     // Not: Ayrı bir 'status' alanı yok. Taslak/yayın ayrımını Sanity'nin kendi
     // Publish düğmesi yapar; yayınlanan yazı webhook ile siteye otomatik çıkar.
     defineField({
+      name: 'featured',
+      title: 'Öne çıkan yazı',
+      type: 'boolean',
+      group: 'publishing',
+      description: 'İşaretlenirse blog sayfasının yanındaki "Öne Çıkan Yazılar" listesinde gösterilir.',
+      initialValue: false,
+    }),
+    defineField({
       name: 'date',
       title: 'Yayın Tarihi',
       type: 'datetime',

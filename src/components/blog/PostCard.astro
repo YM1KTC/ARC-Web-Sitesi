@@ -1,0 +1,74 @@
+---
+// Blog listesinde yatay yazı kartı: solda kapak, sağda kategori, başlık, özet, tarih ve yazar
+import type { ImageMetadata } from 'astro';
+import { Icon } from 'astro-icon/components';
+import Image from '~/components/common/Image.astro';
+import type { Post } from '~/types';
+import { getPermalink } from '~/utils/permalinks';
+import { findImage } from '~/utils/images';
+import { getFormattedDate } from '~/utils/utils';
+import { authorDisplayName, authorPermalink } from '~/data/authors';
+
+export interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const image = (await findImage(post.image)) as ImageMetadata | undefined;
+const link = getPermalink(post.permalink, 'post');
+---
+
+<article class="grid md:grid-cols-[45%_1fr] border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+  <a href={link} class="block bg-gray-100 dark:bg-slate-800" tabindex="-1" aria-hidden="true">
+    {
+      image ? (
+        <Image
+          src={image}
+          class="w-full h-full object-cover aspect-video md:aspect-auto md:min-h-56"
+          widths={[400, 700]}
+          width={700}
+          sizes="(max-width: 768px) 100vw, 450px"
+          alt={post.imageAlt || post.title}
+          aspectRatio="16:9"
+          layout="cover"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div class="w-full aspect-video md:h-full" />
+      )
+    }
+  </a>
+  <div class="flex flex-col p-5 md:p-6">
+    {
+      post.category && (
+        <a
+          href={getPermalink(post.category.slug, 'category')}
+          class="self-start text-xs font-semibold px-2 py-1 rounded bg-blue-50 text-blue-900 dark:bg-slate-800 dark:text-blue-200 hover:underline"
+        >
+          {post.category.title}
+        </a>
+      )
+    }
+    <h2 class="mt-3 text-xl md:text-2xl font-bold leading-snug font-heading dark:text-white">
+      <a href={link} class="hover:text-primary transition-colors">{post.title}</a>
+    </h2>
+    {post.excerpt && <p class="mt-3 text-gray-600 dark:text-slate-400 line-clamp-3">{post.excerpt}</p>}
+    <div class="mt-auto pt-5 flex flex-wrap items-center gap-2 text-xs">
+      <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary text-white font-medium">
+        <Icon name="tabler:calendar" class="w-3.5 h-3.5" />
+        <time datetime={String(post.publishDate)}>{getFormattedDate(post.publishDate)}</time>
+      </span>
+      {
+        post.author && (
+          <a
+            href={authorPermalink(post.author)}
+            class="inline-flex items-center gap-1 px-2 py-1 rounded border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 hover:underline"
+          >
+            <Icon name="tabler:user" class="w-3.5 h-3.5" />
+            {authorDisplayName(post.author)}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>

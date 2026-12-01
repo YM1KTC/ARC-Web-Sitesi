@@ -37,6 +37,8 @@ export interface Post {
 
   /**  */
   draft?: boolean;
+  /** Sanity'de "Öne çıkan yazı" işaretli mi */
+  featured?: boolean;
 
   /**  */
   Content?: AstroComponentFactory;

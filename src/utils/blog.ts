@@ -98,6 +98,7 @@ const convertSanityPostToPost = async (sanityPost: SanityPost): Promise<Post> =>
 
     // Siteye yalnızca Sanity'de yayınlanmış yazılar gelir (published perspektifi).
     draft: false,
+    featured: !!sanityPost.featured,
 
     metadata: {},
 
