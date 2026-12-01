@@ -17,13 +17,13 @@ const image = (await findImage(post.image)) as ImageMetadata | undefined;
 const link = getPermalink(post.permalink, 'post');
 ---
 
-<article class="grid md:grid-cols-[45%_1fr] border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-  <a href={link} class="block bg-gray-100 dark:bg-slate-800" tabindex="-1" aria-hidden="true">
+<article class="grid md:grid-cols-[45%_minmax(0,1fr)] md:items-start border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+  <a href={link} class="block min-w-0 aspect-video overflow-hidden bg-gray-100 dark:bg-slate-800" tabindex="-1" aria-hidden="true">
     {
       image ? (
         <Image
           src={image}
-          class="w-full h-full object-cover aspect-video md:aspect-auto md:min-h-56"
+          class="w-full h-full object-cover"
           widths={[400, 700]}
           width={700}
           sizes="(max-width: 768px) 100vw, 450px"
@@ -34,11 +34,11 @@ const link = getPermalink(post.permalink, 'post');
           decoding="async"
         />
       ) : (
-        <div class="w-full aspect-video md:h-full" />
+        <div class="w-full h-full" />
       )
     }
   </a>
-  <div class="flex flex-col p-5 md:p-6">
+  <div class="flex flex-col min-w-0 p-5 md:p-6">
     {
       post.category && (
         <a

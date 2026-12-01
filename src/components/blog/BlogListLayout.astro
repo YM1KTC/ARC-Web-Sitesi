@@ -22,8 +22,8 @@ const urlFor = (p: number) => (p <= 1 ? root || '/' : `${root}/${p}`);
 ---
 
 <BlogHero label={label} title={title} subtitle={subtitle} />
-<div class="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-14 grid gap-8 lg:grid-cols-[1fr_300px]">
-  <div>
+<div class="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-14 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+  <div class="min-w-0">
     <ul class="space-y-6">
       {
         posts.map((post) => (
